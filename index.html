@@ -567,6 +567,125 @@ body.danger-mode #screen-kitchen { animation: shake .4s infinite; }
   .chef-side { display: none; }
   .takeout-btn { height: 62px; font-size: 24px; }
 }
+
+/* ===== mini-game overlay ===== */
+.mg-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(40, 18, 8, .55);
+  display: none; align-items: center; justify-content: center;
+  padding: calc(8px + var(--safe-t)) 10px calc(10px + var(--safe-b));
+  padding-left: calc(10px + var(--safe-l));
+  padding-right: calc(10px + var(--safe-r));
+}
+.mg-overlay.on { display: flex; }
+.mg-card {
+  width: min(520px, 100%);
+  height: min(680px, calc(100% - 4px));
+  max-height: 100%;
+  background: var(--paper);
+  border-radius: 28px;
+  box-shadow: 0 10px 0 rgba(92,51,23,.2), 0 24px 48px rgba(0,0,0,.28);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.mg-head { padding: 12px 16px 8px; text-align: center; flex-shrink: 0; }
+.mg-title { font-weight: 800; font-size: 22px; color: var(--choc); line-height: 1.15; }
+.mg-hint { font-size: 13px; color: var(--ink-soft); margin-top: 3px; line-height: 1.3; }
+.mg-bar {
+  height: 10px; margin: 8px 16px 0; border-radius: 999px; background: #E8D7C4;
+  overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,.15);
+}
+.mg-bar > i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #3DCC6A, #F0B429, #E45A3C); transform-origin: left center; transform: scaleX(1); }
+.mg-bar.warn > i { background: var(--danger); }
+.mg-stage {
+  position: relative; flex: 1; min-height: 0; margin: 10px 12px;
+  background: #FFF6E8; border-radius: 20px; overflow: hidden;
+  box-shadow: inset 0 0 0 3px #E8D0B0;
+  touch-action: none;
+}
+.mg-pad {
+  display: flex; justify-content: center; gap: 8px; padding: 0 12px 12px;
+  flex-shrink: 0; flex-wrap: wrap;
+}
+.mg-dpad { display: grid; grid-template-columns: 56px 56px 56px; grid-template-rows: 44px 44px; gap: 4px; align-items: center; justify-items: center; }
+.mg-dpad button, .mg-btn {
+  height: 44px; min-width: 52px; border-radius: 14px;
+  background: var(--tomato); color: #fff; font-weight: 800; font-size: 18px;
+  box-shadow: 0 4px 0 var(--tomato-d);
+}
+.mg-dpad button:active, .mg-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--tomato-d); }
+.mg-dpad .u { grid-column: 2; grid-row: 1; }
+.mg-dpad .l { grid-column: 1; grid-row: 2; }
+.mg-dpad .d { grid-column: 2; grid-row: 2; }
+.mg-dpad .r { grid-column: 3; grid-row: 2; }
+.mg-btn.leaf { background: var(--leaf); box-shadow: 0 4px 0 var(--leaf-d); }
+.mg-btn.gold { background: var(--gold); color: var(--choc); box-shadow: 0 4px 0 var(--gold-d); }
+.mg-btn.wide { flex: 1; min-width: 140px; height: 52px; font-size: 20px; border-radius: 16px; }
+
+/* maze cells */
+.mg-maze { position: absolute; inset: 0; }
+.mg-cell { position: absolute; box-sizing: border-box; }
+.mg-cell.wall { background: #C4895A; box-shadow: inset 0 2px 0 rgba(255,255,255,.2), 0 1px 0 #8B5A33; border-radius: 3px; }
+.mg-cell.floor { background: #F4E2C4; }
+.mg-cell.goal { background: #C8F0D0; border: 2px solid #3BA55C; border-radius: 6px; }
+.mg-actor { position: absolute; display: grid; place-items: center; z-index: 3; pointer-events: none; transition: left .08s linear, top .08s linear; }
+.mg-actor svg, .mg-actor .ie { width: 86%; height: 86%; }
+.mg-puddle { position: absolute; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #7EC8F0, #3A6FA0); z-index: 2; box-shadow: inset 0 2px 0 rgba(255,255,255,.35); }
+
+/* chop */
+.mg-veg { position: absolute; left: 50%; top: 52%; width: min(260px, 80%); height: min(220px, 50%); transform: translate(-50%,-50%); display: grid; place-items: center; z-index: 2; }
+.mg-veg svg { width: 85%; height: 85%; }
+.mg-board-bg { position: absolute; left: 50%; top: 52%; width: min(310px, 88%); height: min(250px, 58%); transform: translate(-50%,-50%); z-index: 1; }
+.mg-board-bg svg { width: 100%; height: 100%; }
+.mg-cut { position: absolute; height: 8px; background: rgba(255,255,255,.35); border: 2px dashed #E45A3C; border-radius: 8px; transform-origin: left center; pointer-events: none; }
+.mg-cut.done { background: #3DCC6A; border-style: solid; border-color: #2A9A4A; }
+
+/* catch */
+.mg-sky { position: absolute; inset: 0; background: linear-gradient(#9FD4F0, #FFF6E8 70%); }
+.mg-fall { position: absolute; width: 48px; height: 48px; margin-left: -24px; z-index: 2; pointer-events: none; }
+.mg-bowl { position: absolute; bottom: 6px; width: 120px; height: 70px; margin-left: -60px; z-index: 3; }
+.mg-score { position: absolute; top: 8px; right: 10px; font-weight: 800; color: var(--choc); }
+
+/* pour */
+.mg-pour-wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-evenly; padding: 12px; }
+.mg-bottle { width: 120px; height: 150px; display: grid; place-items: center; }
+.mg-bottle svg { width: 100%; height: 100%; }
+.mg-glass { width: 80px; height: 180px; border: 5px solid #C8D0D4; border-top: none; border-radius: 0 0 18px 18px; position: relative; overflow: hidden; background: rgba(255,255,255,.4); }
+.mg-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; }
+.mg-line { position: absolute; left: 0; right: 0; height: 6px; background: #3DCC6A; box-shadow: 0 0 0 3px rgba(61,204,106,.3); }
+
+/* mix */
+.mg-bowl-big { position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; margin: -100px 0 0 -100px; }
+.mg-stir-n { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font-weight: 800; color: var(--choc); font-size: 18px; }
+
+/* memory */
+.mg-mem { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 12px; padding: 20px; }
+.mg-mem .pad {
+  width: 112px; height: 112px; border-radius: 24px; background: #FFF;
+  box-shadow: 0 5px 0 #D9C3A6; display: grid; place-items: center;
+}
+.mg-mem .pad.on { transform: scale(1.06); box-shadow: 0 0 0 4px var(--gold), 0 5px 0 #D9C3A6; }
+.mg-mem .pad svg, .mg-mem .pad .ie { width: 64px; height: 64px; }
+
+/* decorate */
+.mg-deco { position: absolute; inset: 0; }
+.mg-ghost { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 3px dashed #E45A3C; border-radius: 50%; opacity: .7; }
+.mg-ghost.ok { border-style: solid; border-color: #3DCC6A; opacity: 1; background: rgba(61,204,106,.15); }
+
+@media (max-width: 420px) {
+  .mg-title { font-size: 19px; }
+  .mg-mem .pad { width: 100px; height: 100px; }
+  .mg-card { height: min(740px, calc(100% - 2px)); border-radius: 22px; }
+}
+
+/* catch bowl + decorate plate + mix spoon */
+.mg-bowl svg { width: 100%; height: 100%; }
+.mg-deco { display: grid; place-items: center; }
+.mg-deco-base, .mg-deco-dish { position: absolute; inset: 8%; display: grid; place-items: center; }
+.mg-deco-base svg, .mg-deco-dish svg { width: 100%; height: 100%; }
+.mg-spoon { position: absolute; left: 54%; top: 28%; width: 70px; height: 140px; pointer-events: none; transform: rotate(-28deg); z-index: 2; }
+
+
 </style>
 </head>
 <body>
@@ -785,6 +904,18 @@ body.danger-mode #screen-kitchen { animation: shake .4s infinite; }
   </div>
 </section>
 
+<div id="mgOverlay" class="mg-overlay" hidden>
+  <div class="mg-card" role="dialog" aria-modal="true" aria-labelledby="mgTitle">
+    <div class="mg-head">
+      <div class="mg-title" id="mgTitle"></div>
+      <div class="mg-hint" id="mgHint"></div>
+    </div>
+    <div class="mg-bar" id="mgBar"><i></i></div>
+    <div class="mg-stage" id="mgStage"></div>
+    <div class="mg-pad" id="mgPad"></div>
+  </div>
+</div>
+
 <script>
 (() => {
 "use strict";
@@ -874,6 +1005,26 @@ const I18N = {
     muteOn: "Дыбысты қосу",
     muteOff: "Дыбысты өшіру",
     levelN: "Деңгей {n}",
+    mgMazeTitle: "Ингредиенттерді жина!",
+    mgMazeHint: "Аспазды лабиринттен өткіз. Мысық пен шалшықтан сақтан!",
+    mgScoopTitle: "{name} — тостағанға жеткіз!",
+    mgScoopHint: "Қасықты лабиринтпен тостағанға апар.",
+    mgChopTitle: "Кес!",
+    mgChopHint: "Сызықтар бойынша саусағыңды сырғытып кес.",
+    mgCatchTitle: "Ұста!",
+    mgCatchHint: "Дұрысын тостағанға сал, бөгдесін қағып алма.",
+    mgPourTitle: "Құй!",
+    mgPourHint: "Батырманы ұстап, жасыл сызықтардың арасына дейін құй.",
+    mgPourBtn: "Құю",
+    mgMixTitle: "Араластыр!",
+    mgMixHint: "Саусағыңмен немесе тышқанмен дөңгелектеп араластыр.",
+    mgMemoryTitle: "Есіңде сақта!",
+    mgWatch: "Қара да, қайтала!",
+    mgYourTurn: "Енді сенің кезегің!",
+    mgDecorTitle: "Әшекейле!",
+    mgDecorHint: "Үзік нүктелерге дәл түсір.",
+    mgWin: "Керемет!",
+    mgFail: "Қайта көрейік!",
   },
   en: {
     title: "Anisa's Kitchen",
@@ -954,6 +1105,26 @@ const I18N = {
     muteOn: "Unmute",
     muteOff: "Mute",
     levelN: "Level {n}",
+    mgMazeTitle: "Collect the ingredients!",
+    mgMazeHint: "Guide the chef through the maze. Avoid the cat and puddles!",
+    mgScoopTitle: "Get the {name} to the bowl!",
+    mgScoopHint: "Steer the scoop through the maze to the bowl.",
+    mgChopTitle: "Chop!",
+    mgChopHint: "Swipe along the dashed lines to slice.",
+    mgCatchTitle: "Catch!",
+    mgCatchHint: "Catch the right ones in the bowl. Don't catch the wrong ones!",
+    mgPourTitle: "Pour!",
+    mgPourHint: "Hold the button and fill between the green lines.",
+    mgPourBtn: "Pour",
+    mgMixTitle: "Stir!",
+    mgMixHint: "Stir in circles with your finger or the mouse.",
+    mgMemoryTitle: "Remember the order!",
+    mgWatch: "Watch, then repeat!",
+    mgYourTurn: "Your turn!",
+    mgDecorTitle: "Decorate!",
+    mgDecorHint: "Tap the dashed targets to place the toppings.",
+    mgWin: "Nice!",
+    mgFail: "Try that again!",
   }
 };
 
@@ -1807,8 +1978,10 @@ const SFX = {
 
 function $(sel, root) { return (root || document).querySelector(sel); }
 function $all(sel, root) { return [...(root || document).querySelectorAll(sel)]; }
+var mg = { active: false, type: "", kind: "", ingId: null, win: null, lose: null, timer: 0, raf: 0, iv: 0, data: null, gen: 0 };
 
 function showScreen(name) {
+  if (name !== "kitchen" && typeof mgClose === "function" && mg && mg.active) mgClose();
   screenName = name;
   $all(".screen").forEach((s) => s.classList.toggle("on", s.id === "screen-" + name));
   document.documentElement.lang = lang === "kk" ? "kk" : "en";
@@ -2078,6 +2251,7 @@ function startKitchen(dish) {
   renderKitchen();
   setChef("idle");
   showScreen("kitchen");
+  openCollectMaze();
 }
 
 function renderKitchen() {
@@ -2270,7 +2444,7 @@ function handleIngredientDrop(ingId, zone) {
       failDrop("order");
       return;
     }
-    applyAdd(ingId);
+    startIngredientMini(ingId);
     return;
   }
   if (st.type === "add" && st.ingredient !== ingId) {
@@ -2298,6 +2472,10 @@ function handleToolUse(tool) {
 }
 
 function doMix() {
+  if (mg.active) return;
+  startMixMini();
+}
+function applyMix() {
   added.add("mix");
   SFX.mix();
   const food = $("#foodArt");
@@ -2307,6 +2485,10 @@ function doMix() {
   advance();
 }
 function doShape() {
+  if (mg.active) return;
+  startMixMini();
+}
+function applyShape() {
   added.add("shape");
   SFX.ok();
   renderDish();
@@ -2481,6 +2663,7 @@ function finishSuccess() {
 }
 
 function endGame(stars, reason) {
+  if (typeof mgClose === "function") mgClose();
   cancelCook();
   let unlockedNew = false;
   let justCertified = false;
@@ -2644,6 +2827,7 @@ function cleanupDrag() {
 }
 
 document.addEventListener("pointerdown", (e) => {
+  if (mg.active) return;
   if (e.button && e.button !== 0) return;
   if (e.target.closest("[data-item]")) pointerOnItem(e);
   else if (e.target.closest("#work")) pointerOnDish(e);
@@ -2745,7 +2929,7 @@ document.addEventListener("click", (e) => {
 });
 
 $("#work").addEventListener("click", () => {
-  if (screenName !== "kitchen") return;
+  if (mg.active || screenName !== "kitchen") return;
   const st = currentStep();
   if (st && st.type === "shape") doShape();
 });
@@ -2765,6 +2949,791 @@ if (FAST && career.storySeen === false && career.name) {
   /* testers can still navigate via hooks */
 }
 
+/* ===== ingredient mini-games ===== */
+const MG_ICON = {
+  yogurt: "pour", banana: "catch", berries: "catch", honey: "pour",
+  romaine: "chop", chicken: "chop", croutons: "catch", parmesan: "memory", caesar_dressing: "pour",
+  tomato_g: "chop", cucumber: "chop", feta: "memory", olives: "decorate", onion: "chop", olive_oil: "pour",
+  patty: "decorate", bun_bottom: "memory", lettuce: "chop", tomato: "chop", cheese: "decorate", burger_sauce: "pour", bun_top: "decorate",
+  flour: "maze", milk: "pour", egg: "catch", sugar: "catch",
+  dough: "maze", sauce: "pour", mozzarella: "catch", basil: "decorate",
+  flour_b: "maze", milk_b: "pour", egg_b: "catch", yeast: "memory",
+  dough_c: "maze", butter: "pour", powdered: "decorate",
+  flour_k: "maze", cocoa: "memory", sugar_k: "catch", egg_k: "catch", butter_k: "pour", chips: "decorate",
+  mix: "mix", shape: "mix",
+};
+
+/* mg declared earlier */
+
+function difficulty() {
+  if (!current) return 0;
+  const i = careerIndex(current.id);
+  return i < 0 ? 2 : i;
+}
+function mgTime(base) {
+  const d = difficulty();
+  let s = base - Math.min(5, d * 0.5);
+  if (FAST) s = Math.max(8, s + 6);
+  return s;
+}
+
+function mgOpen(opts) {
+  mg.active = true;
+  mg.gen = (mg.gen || 0) + 1;
+  mg.type = opts.type;
+  mg.kind = opts.kind || "step";
+  mg.ingId = opts.ingId || null;
+  mg.win = opts.win;
+  mg.lose = opts.lose;
+  mg.data = {};
+  const el = $("#mgOverlay");
+  el.classList.add("on");
+  el.hidden = false;
+  $("#mgTitle").textContent = opts.title;
+  $("#mgHint").textContent = opts.hint;
+  $("#mgPad").innerHTML = opts.pad || "";
+  $("#mgStage").innerHTML = "";
+  $("#mgBar").classList.remove("warn");
+  setChef(opts.mood || "idle");
+  const toastEl = $("#toast");
+  if (toastEl) toastEl.classList.remove("on");
+  mgStartTimer(opts.time || 12);
+}
+
+function mgClose() {
+  if (!mg) return;
+  mg.active = false;
+  mg.gen = (mg.gen || 0) + 1;
+  mg.type = "";
+  mg.kind = "";
+  clearTimeout(mg.timer);
+  cancelAnimationFrame(mg.raf);
+  clearInterval(mg.iv);
+  mg.timer = mg.raf = mg.iv = 0;
+  const el = $("#mgOverlay");
+  if (el) { el.classList.remove("on"); el.hidden = true; }
+  document.removeEventListener("keydown", mgKey);
+}
+
+function mgStartTimer(secs) {
+  const t0 = performance.now();
+  const ms = secs * 1000;
+  mg.data.deadline = t0 + ms;
+  const tick = (now) => {
+    if (!mg.active) return;
+    const left = Math.max(0, mg.data.deadline - now);
+    const p = left / ms;
+    const bar = $("#mgBar > i");
+    if (bar) bar.style.transform = "scaleX(" + p + ")";
+    $("#mgBar").classList.toggle("warn", p < 0.25);
+    if (left <= 0) { mgLose(); return; }
+    mg.raf = requestAnimationFrame(tick);
+  };
+  mg.raf = requestAnimationFrame(tick);
+}
+
+function mgWin() {
+  if (!mg.active) return;
+  const cb = mg.win;
+  SFX.ok();
+  setChef("happy");
+  toast(t("mgWin"), "good");
+  mgClose();
+  if (cb) cb();
+}
+
+function mgLose() {
+  if (!mg.active) return;
+  const retry = { type: mg.type, kind: mg.kind, ingId: mg.ingId, win: mg.win };
+  SFX.bad();
+  setChef("surprised");
+  mistakes += 1;
+  sameStepMistakes += 1;
+  refreshKitchenLabels();
+  toast(t("mgFail"), "bad");
+  mgClose();
+  if (mistakes >= 5) { endGame(0, "mistakes"); return; }
+  // retry same mini-game
+  setTimeout(() => {
+    if (screenName !== "kitchen") return;
+    if (retry.kind === "collect") openCollectMaze();
+    else if (retry.ingId) startIngredientMini(retry.ingId, true);
+    else if (retry.type === "mix") startMixMini(true);
+  }, 280);
+}
+
+function recipeCollectList() {
+  if (!current) return [];
+  const ids = [];
+  current.ingredients.forEach((i) => { if (!i.decoy) ids.push(i); });
+  return ids;
+}
+
+function mgKindFor(ingId) {
+  if (ingId === "mix" || ingId === "shape") return "mix";
+  return MG_ICON[ingId] || "maze";
+}
+
+function startIngredientMini(ingId, isRetry) {
+  const kind = mgKindFor(ingId);
+  const ing = current.ingredients.find((i) => i.id === ingId);
+  const name = ing ? loc(ing.name) : "";
+  if (kind === "maze") openScoopMaze(ingId, name);
+  else if (kind === "chop") openChop(ingId, name);
+  else if (kind === "catch") openCatch(ingId, name);
+  else if (kind === "pour") openPour(ingId, name);
+  else if (kind === "memory") openMemory(ingId, name);
+  else if (kind === "decorate") openDecorate(ingId, name);
+  else if (kind === "mix") startMixMini();
+}
+
+/* ---------- maze ---------- */
+function carveMaze(cw, ch) {
+  const W = cw * 2 + 1, H = ch * 2 + 1;
+  const g = Array.from({ length: H }, () => Array(W).fill(1));
+  const stack = [[1, 1]];
+  g[1][1] = 0;
+  const dirs = [[0, -2], [2, 0], [0, 2], [-2, 0]];
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1];
+    const opts = dirs.map(([dx, dy]) => [x + dx, y + dy, dx, dy]).filter(([nx, ny]) => ny > 0 && ny < H - 1 && nx > 0 && nx < W - 1 && g[ny][nx] === 1);
+    if (!opts.length) { stack.pop(); continue; }
+    const [nx, ny, dx, dy] = opts[Math.floor(Math.random() * opts.length)];
+    g[y + dy / 2][x + dx / 2] = 0;
+    g[ny][nx] = 0;
+    stack.push([nx, ny]);
+  }
+  // extra openings
+  const extra = FAST ? 8 : 3 + Math.max(0, 4 - difficulty());
+  for (let i = 0; i < extra; i++) {
+    const x = 1 + Math.floor(Math.random() * (W - 2));
+    const y = 1 + Math.floor(Math.random() * (H - 2));
+    g[y][x] = 0;
+  }
+  return { g, W, H };
+}
+
+function floorCells(g, W, H) {
+  const cells = [];
+  for (let y = 1; y < H; y++) for (let x = 1; x < W; x++) if (g[y][x] === 0) cells.push({ x, y });
+  return cells;
+}
+
+function renderMazeStage(model) {
+  const stage = $("#mgStage");
+  const rect = stage.getBoundingClientRect();
+  const rw = rect.width || 400, rh = rect.height || 280;
+  const tw = Math.floor(rw / model.W);
+  const th = Math.floor(rh / model.H);
+  const ts = Math.max(14, Math.min(tw, th));
+  const ox = Math.floor((rect.width - ts * model.W) / 2);
+  const oy = Math.floor((rect.height - ts * model.H) / 2);
+  model.ts = ts; model.ox = ox; model.oy = oy;
+  let html = `<div class="mg-maze" id="mgMaze">`;
+  for (let y = 0; y < model.H; y++) {
+    for (let x = 0; x < model.W; x++) {
+      const typ = model.g[y][x] === 1 ? "wall" : (model.goal && model.goal.x === x && model.goal.y === y ? "goal" : "floor");
+      html += `<div class="mg-cell ${typ}" style="left:${ox+x*ts}px;top:${oy+y*ts}px;width:${ts}px;height:${ts}px"></div>`;
+    }
+  }
+  (model.puddles || []).forEach((p, i) => {
+    html += `<div class="mg-puddle" data-puddle="${i}" style="left:${ox+p.x*ts+2}px;top:${oy+p.y*ts+2}px;width:${ts-4}px;height:${ts-4}px"></div>`;
+  });
+  html += `<div class="mg-actor" id="mgPlayer"></div>`;
+  (model.items || []).forEach((it, i) => {
+    html += `<div class="mg-actor mg-item" id="mgItem${i}"></div>`;
+  });
+  (model.foes || []).forEach((f, i) => {
+    html += `<div class="mg-actor" id="mgFoe${i}"></div>`;
+  });
+  html += `</div>`;
+  stage.innerHTML = html;
+  $("#mgPlayer").innerHTML = chefSVG("idle").replace('viewBox="0 0 200 250"', 'viewBox="20 0 160 200"');
+  placeActor($("#mgPlayer"), model, model.px, model.py, 1.35);
+  (model.items || []).forEach((it, i) => {
+    const el = $("#mgItem" + i);
+    if (el) {
+      el.innerHTML = `<div style="width:92%;height:92%;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)">${iconSVG(it.icon || "dough")}</div>`;
+      placeActor(el, model, it.x, it.y, 1.35);
+    }
+  });
+  (model.foes || []).forEach((f, i) => {
+    const el = $("#mgFoe" + i);
+    if (el) { el.textContent = f.emoji; el.style.fontSize = Math.max(16, model.ts) + "px"; placeActor(el, model, f.x, f.y, 1.25); }
+  });
+}
+
+function placeActor(el, model, x, y, scale) {
+  if (!el) return;
+  if (scale) el.dataset.sc = scale;
+  const s = +(el.dataset.sc || 1);
+  const sz = model.ts * s;
+  el.style.width = sz + "px";
+  el.style.height = sz + "px";
+  el.style.left = (model.ox + x * model.ts + (model.ts - sz) / 2) + "px";
+  el.style.top = (model.oy + y * model.ts + (model.ts - sz) / 2) + "px";
+  el.style.zIndex = "5";
+}
+
+function openCollectMaze() {
+  const d = difficulty();
+  const cw = FAST ? 5 : (d < 3 ? 5 : d < 6 ? 6 : 7);
+  const ch = FAST ? 6 : (d < 3 ? 6 : d < 6 ? 7 : 8);
+  const maze = carveMaze(cw, ch);
+  const floors = floorCells(maze.g, maze.W, maze.H);
+  const start = { x: 1, y: 1 };
+  const goal = { x: maze.W - 2, y: maze.H - 2 };
+  maze.g[start.y][start.x] = 0;
+  maze.g[goal.y][goal.x] = 0;
+  const ings = recipeCollectList();
+  const spots = floors.filter((c) => !(c.x === start.x && c.y === start.y) && !(c.x === goal.x && c.y === goal.y));
+  shuffleArr(spots);
+  const items = ings.map((ing, i) => Object.assign({ icon: ing.icon, id: ing.id, got: false }, spots[i % spots.length]));
+  const puddles = [];
+  const pCount = FAST ? 1 : Math.min(4, 1 + Math.floor(d / 2));
+  for (let i = 0; i < pCount && spots[items.length + i]; i++) puddles.push(spots[items.length + i]);
+  const foes = [];
+  const mid = floors[Math.floor(floors.length / 2)];
+  foes.push({ x: mid.x, y: mid.y, emoji: "🐱", dx: 1, typ: "cat" });
+  if (d >= 4) foes.push({ x: goal.x - 2, y: 1, emoji: "🐭", dx: 0, dy: 1, typ: "mouse" });
+  const model = Object.assign(maze, { px: start.x, py: start.y, goal, items, puddles, foes, mode: "collect" });
+  mgOpen({
+    type: "maze", kind: "collect",
+    title: t("mgMazeTitle"),
+    hint: t("mgMazeHint"),
+    time: mgTime(FAST ? 25 : (22 - d)),
+    pad: mgDpadHtml(),
+    win: () => { setChef("happy"); },
+  });
+  mg.data.model = model;
+  renderMazeStage(model);
+  bindMazeControls();
+  mg.iv = setInterval(mgFoeTick, FAST ? 700 : 450);
+  document.addEventListener("keydown", mgKey);
+}
+
+function openScoopMaze(ingId, name) {
+  const maze = carveMaze(FAST ? 4 : 5, FAST ? 4 : 5);
+  const start = { x: 1, y: 1 };
+  const goal = { x: maze.W - 2, y: maze.H - 2 };
+  maze.g[start.y][start.x] = 0;
+  maze.g[goal.y][goal.x] = 0;
+  const floors = floorCells(maze.g, maze.W, maze.H);
+  const ing = current.ingredients.find((i) => i.id === ingId);
+  const mid = floors[Math.floor(floors.length * 0.4)] || start;
+  const puddles = difficulty() >= 3 ? [floors[Math.floor(floors.length * 0.7)]] : [];
+  const foes = difficulty() >= 2 ? [{ x: mid.x, y: mid.y, emoji: "🐱", dx: 1, typ: "cat" }] : [];
+  const model = Object.assign(maze, { px: start.x, py: start.y, goal, items: [], puddles, foes, mode: "scoop" });
+  mgOpen({
+    type: "maze", kind: "step", ingId,
+    title: t("mgScoopTitle", { name }),
+    hint: t("mgScoopHint"),
+    time: mgTime(12),
+    pad: mgDpadHtml(),
+    win: () => applyAdd(ingId),
+  });
+  mg.data.model = model;
+  renderMazeStage(model);
+  // ingredient icon at start with player? show at goal as bowl
+  const gcell = document.querySelector(".mg-cell.goal");
+  if (gcell) gcell.innerHTML = `<div style="width:100%;height:100%;display:grid;place-items:center;transform:scale(.8)">${iconSVG(ing ? ing.icon : "dough")}</div>`;
+  bindMazeControls();
+  if (foes.length) mg.iv = setInterval(mgFoeTick, 500);
+  document.addEventListener("keydown", mgKey);
+}
+
+function mgDpadHtml() {
+  return `<div class="mg-dpad">
+    <button type="button" class="u" data-dir="0,-1">▲</button>
+    <button type="button" class="l" data-dir="-1,0">◀</button>
+    <button type="button" class="d" data-dir="0,1">▼</button>
+    <button type="button" class="r" data-dir="1,0">▶</button>
+  </div>`;
+}
+
+function bindMazeControls() {
+  $("#mgPad").onclick = (e) => {
+    const b = e.target.closest("[data-dir]");
+    if (!b) return;
+    const [dx, dy] = b.dataset.dir.split(",").map(Number);
+    mgMove(dx, dy);
+  };
+  const stage = $("#mgStage");
+  let sx, sy;
+  stage.onpointerdown = (e) => { sx = e.clientX; sy = e.clientY; };
+  stage.onpointerup = (e) => {
+    if (sx == null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    sx = sy = null;
+    if (Math.hypot(dx, dy) < 18) return;
+    if (Math.abs(dx) > Math.abs(dy)) mgMove(dx > 0 ? 1 : -1, 0);
+    else mgMove(0, dy > 0 ? 1 : -1);
+  };
+}
+
+function mgMove(dx, dy) {
+  if (!mg.active || mg.type !== "maze") return;
+  const m = mg.data.model;
+  const nx = m.px + dx, ny = m.py + dy;
+  if (ny < 0 || ny >= m.H || nx < 0 || nx >= m.W) return;
+  if (m.g[ny][nx] === 1) return;
+  m.px = nx; m.py = ny;
+  placeActor($("#mgPlayer"), m, nx, ny);
+  SFX.pick();
+  mgMazeCheck();
+}
+
+function mgMazeCheck() {
+  const m = mg.data.model;
+  if ((m.puddles || []).some((p) => p.x === m.px && p.y === m.py)) { mgLose(); return; }
+  if ((m.foes || []).some((f) => f.x === m.px && f.y === m.py)) { mgLose(); return; }
+  (m.items || []).forEach((it, i) => {
+    if (!it.got && it.x === m.px && it.y === m.py) {
+      it.got = true;
+      const el = $("#mgItem" + i);
+      if (el) el.style.display = "none";
+      SFX.coin();
+    }
+  });
+  const all = !(m.items && m.items.length) || m.items.every((it) => it.got);
+  if (all && m.goal && m.goal.x === m.px && m.goal.y === m.py) mgWin();
+}
+
+function mgFoeTick() {
+  if (!mg.active || mg.type !== "maze") return;
+  const m = mg.data.model;
+  (m.foes || []).forEach((f, i) => {
+    const horiz = f.typ === "cat" || f.dx;
+    const tryDirs = horiz ? [[f.dx || 1, 0], [-(f.dx || 1), 0], [0, 1], [0, -1]] : [[0, f.dy || 1], [0, -(f.dy || 1)], [1, 0], [-1, 0]];
+    for (const [dx, dy] of tryDirs) {
+      const nx = f.x + dx, ny = f.y + dy;
+      if (ny >= 0 && ny < m.H && nx >= 0 && nx < m.W && m.g[ny][nx] === 0) {
+        f.x = nx; f.y = ny; f.dx = dx; f.dy = dy;
+        break;
+      }
+    }
+    placeActor($("#mgFoe" + i), m, f.x, f.y);
+  });
+  if ((m.foes || []).some((f) => f.x === m.px && f.y === m.py)) mgLose();
+}
+
+function mgKey(e) {
+  if (!mg.active) return;
+  const k = e.key;
+  if (mg.type === "maze") {
+    if (k === "ArrowUp" || k === "w") { e.preventDefault(); mgMove(0, -1); }
+    else if (k === "ArrowDown" || k === "s") { e.preventDefault(); mgMove(0, 1); }
+    else if (k === "ArrowLeft" || k === "a") { e.preventDefault(); mgMove(-1, 0); }
+    else if (k === "ArrowRight" || k === "d") { e.preventDefault(); mgMove(1, 0); }
+  } else if (mg.type === "catch") {
+    if (k === "ArrowLeft" || k === "a") { e.preventDefault(); mg.data.bx = Math.max(8, (mg.data.bx || 50) - 8); syncBowl(); }
+    if (k === "ArrowRight" || k === "d") { e.preventDefault(); mg.data.bx = Math.min(92, (mg.data.bx || 50) + 8); syncBowl(); }
+  }
+}
+
+function shuffleArr(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+
+/* ---------- chop ---------- */
+function openChop(ingId, name) {
+  const n = FAST ? 2 : Math.min(4, 2 + Math.floor(difficulty() / 3));
+  const ing = current.ingredients.find((i) => i.id === ingId);
+  const cuts = [];
+  for (let i = 0; i < n; i++) {
+    const a = ((i % 2 === 0 ? -16 : 14) + (Math.random() * 6 - 3)) * Math.PI / 180;
+    const y = n === 1 ? 52 : 44 + i * (16 / Math.max(1, n - 1));
+    cuts.push({ a, done: false, x: 14, y, len: 72 });
+  }
+  mgOpen({
+    type: "chop", kind: "step", ingId,
+    title: t("mgChopTitle"),
+    hint: t("mgChopHint"),
+    time: mgTime(10),
+    pad: "",
+    win: () => applyAdd(ingId),
+  });
+  mg.data.cuts = cuts;
+  const stage = $("#mgStage");
+  stage.innerHTML = `<div class="mg-board-bg">${surfaceSVG("board")}</div><div class="mg-veg" id="mgVeg">${iconSVG(ing ? ing.icon : "tomato")}</div>`;
+  const veg = $("#mgVeg");
+  veg.style.display = "grid"; veg.style.placeItems = "center";
+  veg.querySelector("svg") && (veg.querySelector("svg").style.width = "70%", veg.querySelector("svg").style.height = "70%");
+  cuts.forEach((c, i) => {
+    const el = document.createElement("div");
+    el.className = "mg-cut";
+    el.dataset.ci = i;
+    el.style.left = c.x + "%";
+    el.style.top = c.y + "%";
+    el.style.width = c.len + "%";
+    el.style.transform = "rotate(" + (c.a * 180 / Math.PI) + "deg)";
+    stage.appendChild(el);
+  });
+  let sx, sy;
+  stage.onpointerdown = (e) => { sx = e.clientX; sy = e.clientY; try { stage.setPointerCapture(e.pointerId); } catch (err) {} };
+  stage.onpointerup = (e) => {
+    if (sx == null) return;
+    const r = stage.getBoundingClientRect();
+    const a = { x: sx - r.left, y: sy - r.top };
+    const b = { x: e.clientX - r.left, y: e.clientY - r.top };
+    sx = sy = null;
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 20) return;
+    cuts.forEach((c, i) => {
+      if (c.done) return;
+      const p1 = { x: r.width * (c.x / 100), y: r.height * (c.y / 100) };
+      const p2 = { x: p1.x + Math.cos(c.a) * r.width * (c.len / 100), y: p1.y + Math.sin(c.a) * r.width * (c.len / 100) };
+      if (segmentsHit(a, b, p1, p2)) {
+        c.done = true;
+        const el = stage.querySelector('[data-ci="'+i+'"]');
+        if (el) el.classList.add("done");
+        SFX.ok();
+      }
+    });
+    if (cuts.every((c) => c.done)) mgWin();
+  };
+}
+function segmentsHit(a, b, c, d) {
+  function cr(p, q, r) { return (r.x - p.x) * (q.y - p.y) - (r.y - p.y) * (q.x - p.x); }
+  const d1 = cr(c, d, a), d2 = cr(c, d, b), d3 = cr(a, b, c), d4 = cr(a, b, d);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+
+/* ---------- catch ---------- */
+function openCatch(ingId, name) {
+  const need = FAST ? 2 : Math.min(5, 3 + Math.floor(difficulty() / 3));
+  const ing = current.ingredients.find((i) => i.id === ingId);
+  const goodIcon = ing ? ing.icon : "egg";
+  const bads = ["sausage", "pepper", "onion", "fish"].filter((x) => x !== goodIcon);
+  mgOpen({
+    type: "catch", kind: "step", ingId,
+    title: t("mgCatchTitle"),
+    hint: t("mgCatchHint"),
+    time: mgTime(12),
+    pad: `<div class="mg-dpad" style="grid-template-rows:44px">
+    <button type="button" class="l" data-dir="-1,0" style="grid-row:1">◀</button>
+    <button type="button" class="r" data-dir="1,0" style="grid-row:1">▶</button>
+  </div>`,
+    win: () => applyAdd(ingId),
+  });
+  const stage = $("#mgStage");
+  const bowlSvg = `<svg viewBox="0 0 120 70" width="120" height="70" xmlns="http://www.w3.org/2000/svg"><path d="M10 18 Q14 62 60 66 Q106 62 110 18" fill="#F4F6F8" stroke="#8A98A4" stroke-width="3"/><ellipse cx="60" cy="18" rx="50" ry="14" fill="#FFF6E8" stroke="#8A98A4" stroke-width="3"/><ellipse cx="60" cy="18" rx="36" ry="8" fill="#E8D7B8"/></svg>`;
+  stage.innerHTML = `<div class="mg-sky"></div><div class="mg-score" id="mgScore">0 / ${need}</div><div class="mg-bowl" id="mgBowl">${bowlSvg}</div>`;
+  mg.data.bx = 50; mg.data.got = 0; mg.data.need = need; mg.data.falls = [];
+  syncBowl();
+  const spawn = () => {
+    if (!mg.active || mg.type !== "catch") return;
+    const good = Math.random() > 0.35;
+    const item = { x: 12 + Math.random() * 76, y: -8, good, icon: good ? goodIcon : bads[Math.floor(Math.random() * bads.length)], el: null, vy: (FAST ? 0.18 : 0.22) + difficulty() * 0.03 };
+    const el = document.createElement("div");
+    el.className = "mg-fall";
+    el.innerHTML = iconSVG(item.icon);
+    stage.appendChild(el);
+    item.el = el;
+    mg.data.falls.push(item);
+  };
+  spawn();
+  mg.iv = setInterval(spawn, FAST ? 900 : 700);
+  let last = performance.now();
+  const loop = (now) => {
+    if (!mg.active || mg.type !== "catch") return;
+    const dt = Math.min(40, now - last); last = now;
+    const r = stage.getBoundingClientRect();
+    mg.data.falls = mg.data.falls.filter((it) => {
+      it.y += it.vy * dt * 0.12;
+      it.el.style.left = it.x + "%";
+      it.el.style.top = (it.y / 100 * r.height) + "px";
+      const by = 82;
+      if (it.y > by && it.y < 98 && Math.abs(it.x - mg.data.bx) < 14) {
+        it.el.remove();
+        if (it.good) {
+          mg.data.got += 1;
+          $("#mgScore").textContent = mg.data.got + " / " + mg.data.need;
+          SFX.ok();
+          if (mg.data.got >= mg.data.need) { mgWin(); return false; }
+        } else { mgLose(); return false; }
+      }
+      if (it.y > 110) { it.el.remove(); return false; }
+      return true;
+    });
+    mg.raf = requestAnimationFrame(loop);
+  };
+  // timer already uses raf - conflict! use a second loop via iv instead
+  cancelAnimationFrame(mg.raf);
+  // restart timer visually with interval and keep catch loop on raf under different name
+  const t0 = performance.now();
+  const ms = (mg.data.deadline ? mg.data.deadline - t0 : mgTime(12) * 1000);
+  mg.data.deadline = t0 + (mg.data.deadline ? mg.data.deadline - t0 : ms);
+  const catchLoop = (now) => {
+    if (!mg.active || mg.type !== "catch") return;
+    const left = Math.max(0, mg.data.deadline - now);
+    const bar = $("#mgBar > i");
+    if (bar) bar.style.transform = "scaleX(" + (left / (ms || 1)) + ")";
+    $("#mgBar").classList.toggle("warn", left / (ms || 1) < 0.25);
+    if (left <= 0) { mgLose(); return; }
+    mg.data.falls = mg.data.falls.filter((it) => {
+      it.y += it.vy * 1.6;
+      if (it.el) {
+        it.el.style.left = it.x + "%";
+        it.el.style.top = it.y + "%";
+      }
+      if (it.y > 82 && it.y < 96 && Math.abs(it.x - mg.data.bx) < 14) {
+        if (it.el) it.el.remove();
+        if (it.good) {
+          mg.data.got += 1;
+          const sc = $("#mgScore");
+          if (sc) sc.textContent = mg.data.got + " / " + mg.data.need;
+          SFX.ok();
+          if (mg.data.got >= mg.data.need) { mgWin(); return false; }
+        } else { mgLose(); return false; }
+        return false;
+      }
+      if (it.y > 110) { if (it.el) it.el.remove(); return false; }
+      return true;
+    });
+    mg.raf = requestAnimationFrame(catchLoop);
+  };
+  mg.raf = requestAnimationFrame(catchLoop);
+  stage.onpointerdown = stage.onpointermove = (e) => {
+    const r = stage.getBoundingClientRect();
+    mg.data.bx = Math.max(8, Math.min(92, ((e.clientX - r.left) / r.width) * 100));
+    syncBowl();
+  };
+  $("#mgPad").onclick = (e) => {
+    const b = e.target.closest("[data-dir]");
+    if (!b) return;
+    const [dx] = b.dataset.dir.split(",").map(Number);
+    mg.data.bx = Math.max(8, Math.min(92, mg.data.bx + dx * 10));
+    syncBowl();
+  };
+  document.addEventListener("keydown", mgKey);
+}
+function syncBowl() {
+  const el = $("#mgBowl");
+  if (el) el.style.left = mg.data.bx + "%";
+}
+
+/* ---------- pour ---------- */
+function openPour(ingId, name) {
+  const d = difficulty();
+  const low = FAST ? 45 : 55 + Math.min(10, d);
+  const high = FAST ? 85 : 80 - Math.min(8, d);
+  const ing = current.ingredients.find((i) => i.id === ingId);
+  const col = /sauce|ketchup|dressing|burger/.test((ing && ing.icon) || ingId) ? "#E45A3C" : /oil|olive/.test((ing && ing.icon) || "") ? "#C8D050" : /honey/.test((ing && ing.icon) || "") ? "#F0B830" : /milk|yogurt/.test((ing && ing.icon) || "") ? "#FFF8E8" : "#8EC8EA";
+  mgOpen({
+    type: "pour", kind: "step", ingId,
+    title: t("mgPourTitle"),
+    hint: t("mgPourHint"),
+    time: mgTime(10),
+    pad: `<button type="button" class="mg-btn wide" id="mgPourBtn">${esc(t("mgPourBtn"))}</button>`,
+    win: () => applyAdd(ingId),
+  });
+  $("#mgStage").innerHTML = `<div class="mg-pour-wrap">
+    <div class="mg-bottle">${iconSVG(ing ? ing.icon : "milk")}</div>
+    <div class="mg-glass"><div class="mg-line" style="bottom:${low}%"></div><div class="mg-line" style="bottom:${high}%"></div><div class="mg-fill" id="mgFill" style="background:${col}"></div></div>
+  </div>`;
+  mg.data.fill = 0; mg.data.low = low; mg.data.high = high; mg.data.holding = false; mg.data.settled = false;
+  const hold = (v) => { mg.data.holding = v; };
+  const btn = $("#mgPourBtn");
+  btn.onpointerdown = (e) => { e.preventDefault(); hold(true); };
+  const release = () => {
+    if (!mg.active || mg.type !== "pour" || !mg.data.holding) return;
+    hold(false);
+    if (mg.data.fill >= mg.data.low && mg.data.fill <= mg.data.high) mgWin();
+    else if (mg.data.fill > mg.data.high) mgLose();
+  };
+  btn.onpointerup = release;
+  btn.onpointerleave = release;
+  const t0 = performance.now();
+  const loop = (now) => {
+    if (!mg.active || mg.type !== "pour") return;
+    const left = Math.max(0, mg.data.deadline - now);
+    const span = Math.max(1, mg.data.deadline - t0);
+    const bar = $("#mgBar > i");
+    if (bar) bar.style.transform = "scaleX(" + (left / span) + ")";
+    $("#mgBar").classList.toggle("warn", left < 2000);
+    if (mg.data.holding) mg.data.fill = Math.min(110, mg.data.fill + 1.3);
+    const f = $("#mgFill");
+    if (f) f.style.height = mg.data.fill + "%";
+    if (mg.data.fill > mg.data.high) { mgLose(); return; }
+    if (left <= 0) {
+      if (mg.data.fill >= mg.data.low && mg.data.fill <= mg.data.high) mgWin();
+      else mgLose();
+      return;
+    }
+    mg.raf = requestAnimationFrame(loop);
+  };
+  cancelAnimationFrame(mg.raf);
+  mg.raf = requestAnimationFrame(loop);
+}
+
+/* ---------- mix / stir ---------- */
+function startMixMini() {
+  const need = FAST ? 2 : Math.min(6, 3 + Math.floor(difficulty() / 2));
+  const isShape = currentStep() && currentStep().type === "shape";
+  mgOpen({
+    type: "mix", kind: "step", ingId: isShape ? "shape" : "mix",
+    title: t("mgMixTitle"),
+    hint: t("mgMixHint"),
+    time: mgTime(12),
+    pad: "",
+    win: () => { if (isShape) applyShape(); else applyMix(); },
+  });
+  const spoon = `<svg class="mg-spoon" viewBox="0 0 40 120" xmlns="http://www.w3.org/2000/svg"><ellipse cx="20" cy="18" rx="14" ry="16" fill="#E8C898" stroke="#C47A32" stroke-width="2"/><rect x="17" y="30" width="6" height="86" rx="3" fill="#C4894A"/><rect x="18" y="32" width="2" height="80" fill="#F3D7A0" opacity=".5"/></svg>`;
+  $("#mgStage").innerHTML = `<div class="mg-stir-n" id="mgStirN">0 / ${need}</div><div class="mg-bowl-big" id="mgBowlBig">${surfaceSVG("bowl")}</div>${spoon}`;
+  mg.data.need = need; mg.data.turns = 0; mg.data.ang = null; mg.data.acc = 0;
+  const stage = $("#mgStage");
+  const onMove = (e) => {
+    const r = stage.getBoundingClientRect();
+    const ang = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+    if (mg.data.ang != null) {
+      let d = ang - mg.data.ang;
+      if (d > Math.PI) d -= Math.PI * 2;
+      if (d < -Math.PI) d += Math.PI * 2;
+      mg.data.acc += d;
+      const turns = Math.floor(Math.abs(mg.data.acc) / (Math.PI * 2));
+      if (turns > mg.data.turns) {
+        mg.data.turns = turns;
+        const n = $("#mgStirN");
+        if (n) n.textContent = Math.min(turns, need) + " / " + need;
+        SFX.mix();
+        if (turns >= need) mgWin();
+      }
+    }
+    mg.data.ang = ang;
+  };
+  stage.onpointerdown = (e) => { mg.data.ang = null; try { stage.setPointerCapture(e.pointerId); } catch (err) {} onMove(e); };
+  stage.onpointermove = (e) => { if (e.buttons || e.pressure || true) onMove(e); };
+}
+
+/* ---------- memory ---------- */
+function openMemory(ingId, name) {
+  const len = FAST ? 3 : Math.min(5, 3 + Math.floor(difficulty() / 3));
+  const icons = ["flour", "egg", "milk", "sugar", "tomato", "cheese", "berries", "butter"];
+  const ing = current.ingredients.find((i) => i.id === ingId);
+  if (ing) icons[0] = ing.icon;
+  const pads = icons.slice(0, 4);
+  const seq = [];
+  for (let i = 0; i < len; i++) seq.push(Math.floor(Math.random() * pads.length));
+  mgOpen({
+    type: "memory", kind: "step", ingId,
+    title: t("mgMemoryTitle"),
+    hint: t("mgWatch"),
+    time: mgTime(14),
+    pad: "",
+    win: () => applyAdd(ingId),
+  });
+  const stage = $("#mgStage");
+  stage.innerHTML = `<div class="mg-mem">${pads.map((ic, i) => `<button type="button" class="pad" data-pad="${i}"><span class="ie">${iconSVG(ic)}</span></button>`).join("")}</div>`;
+  mg.data.seq = seq; mg.data.input = []; mg.data.locked = true;
+  const gen = mg.gen;
+  const flash = async () => {
+    for (const i of seq) {
+      if (!mg.active || mg.gen !== gen) return;
+      const el = stage.querySelector('[data-pad="'+i+'"]');
+      if (el) el.classList.add("on");
+      SFX.click();
+      await new Promise((r) => setTimeout(r, FAST ? 350 : 550));
+      if (el) el.classList.remove("on");
+      await new Promise((r) => setTimeout(r, 180));
+    }
+    mg.data.locked = false;
+    $("#mgHint").textContent = t("mgYourTurn");
+  };
+  setTimeout(flash, 400);
+  stage.onclick = (e) => {
+    if (mg.data.locked) return;
+    const b = e.target.closest("[data-pad]");
+    if (!b) return;
+    const i = +b.dataset.pad;
+    b.classList.add("on");
+    setTimeout(() => b.classList.remove("on"), 200);
+    const expect = mg.data.seq[mg.data.input.length];
+    if (i !== expect) { mgLose(); return; }
+    mg.data.input.push(i);
+    SFX.ok();
+    if (mg.data.input.length >= mg.data.seq.length) mgWin();
+  };
+}
+
+/* ---------- decorate ---------- */
+function openDecorate(ingId, name) {
+  const n = FAST ? 2 : Math.min(4, 3 + Math.floor(difficulty() / 4));
+  const ing = current.ingredients.find((i) => i.id === ingId);
+  const icon = ing ? ing.icon : "basil";
+  const targets = [];
+  for (let i = 0; i < n; i++) {
+    const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
+    targets.push({ x: 50 + Math.cos(ang) * 16, y: 50 + Math.sin(ang) * 15, ok: false });
+  }
+  mgOpen({
+    type: "decorate", kind: "step", ingId,
+    title: t("mgDecorTitle"),
+    hint: t("mgDecorHint"),
+    time: mgTime(10),
+    pad: "",
+    win: () => applyAdd(ingId),
+  });
+  const stage = $("#mgStage");
+  const vis = new Set(added);
+  if (current && current.id === "pizza" && !vis.has("dough")) { vis.add("dough"); vis.add("sauce"); vis.add("mozzarella"); }
+  const dish = current ? dishSVG(current.id, vis) : "";
+  const base = surfaceSVG(current && current.work ? current.work : "plate");
+  stage.innerHTML = `<div class="mg-deco" id="mgDeco"><div class="mg-deco-base">${base}</div><div class="mg-deco-dish">${dish}</div></div>`;
+  const deco = $("#mgDeco");
+  targets.forEach((tg, i) => {
+    const el = document.createElement("div");
+    el.className = "mg-ghost";
+    el.dataset.ti = i;
+    el.style.left = tg.x + "%";
+    el.style.top = tg.y + "%";
+    deco.appendChild(el);
+  });
+  mg.data.targets = targets;
+  stage.onclick = (e) => {
+    const r = stage.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
+    let best = null, bd = 99;
+    targets.forEach((tg, i) => {
+      if (tg.ok) return;
+      const d = Math.hypot(tg.x - x, tg.y - y);
+      if (d < bd) { bd = d; best = i; }
+    });
+    if (best == null || bd > 16) return;
+    targets[best].ok = true;
+    const el = stage.querySelector('[data-ti="'+best+'"]');
+    if (el) { el.classList.add("ok"); el.innerHTML = iconSVG(icon); }
+    SFX.ok();
+    if (targets.every((t) => t.ok)) mgWin();
+  };
+}
+
+/* preview + auto-solve for tests/screenshots */
+function mgPreview(type) {
+  if (!current) {
+    const d = dishById("pizza") || DISHES[0];
+    current = d;
+    added = new Set();
+    stepIndex = 0;
+    mistakes = 0;
+    showScreen("kitchen");
+    renderKitchen();
+  }
+  const samples = { maze: () => openCollectMaze(), chop: () => openChop("tomato", loc({ kk: "Қызанақ", en: "Tomato" })), catch: () => openCatch("egg", loc({ kk: "Жұмыртқа", en: "Egg" })), pour: () => openPour("milk", loc({ kk: "Сүт", en: "Milk" })), mix: () => startMixMini(), memory: () => openMemory("yeast", loc({ kk: "Ашытқы", en: "Yeast" })), decorate: () => openDecorate("basil", loc({ kk: "Райхан", en: "Basil" })) };
+  if (samples[type]) samples[type]();
+}
+
+function mgSolveMaze() {
+  if (!mg.active || mg.type !== "maze") { mgWin(); return; }
+  const m = mg.data.model;
+  (m.items || []).forEach((it) => { it.got = true; });
+  m.px = m.goal.x; m.py = m.goal.y;
+  placeActor($("#mgPlayer"), m, m.px, m.py);
+  mgMazeCheck();
+}
+
+
 window.__kitchen = {
   get lang() { return lang; },
   setLang,
@@ -2776,10 +3745,13 @@ window.__kitchen = {
   goMap: () => { playMode = "career"; renderMap(); showScreen("map"); },
   skipIntro: () => { career.storySeen = true; if (!career.name) career.name = t("namePh"); saveCareer(); renderHub(); showScreen("hub"); },
   unlockAll: () => { career.unlocked = CAREER.length; saveCareer(); },
-  state: () => ({ screen: screenName, dish: current && current.id, step: stepIndex, mistakes, added: [...added], cooked: [...cookedItems], cooking, cookQuality, cookPhase: cookPhaseNow, timings, best, lang, muted, playMode, career: { ...career }, stars: totalStars() }),
+  state: () => ({ screen: screenName, dish: current && current.id, step: stepIndex, mistakes, added: [...added], cooked: [...cookedItems], cooking, cookQuality, cookPhase: cookPhaseNow, timings, best, lang, muted, playMode, career: { ...career }, stars: totalStars(), mini: mg.active ? { type: mg.type, kind: mg.kind, ingId: mg.ingId } : null }),
   add: (id) => handleIngredientDrop(id, "work"),
   useTool: (tool) => handleToolUse(tool),
   takeOut: () => finishCook(),
+  winMini: () => { if (mg.active) mgWin(); },
+  solveMaze: () => mgSolveMaze(),
+  previewMini: (type) => mgPreview(type),
   FAST,
 };
 })();
